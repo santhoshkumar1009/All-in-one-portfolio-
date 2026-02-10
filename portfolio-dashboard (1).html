@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SANTHOSHKUMAR R - Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: linear-gradient(135deg, #0a0e27 0%, #1a1438 50%, #2d1b4e 100%);
+            --bg-secondary: rgba(255, 255, 255, 0.03);
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: #b8b8ff;
+            --accent-1: #00f5ff;
+            --accent-2: #8a2be2;
+            --accent-3: #ff00ff;
+            --particle-color: rgba(138, 43, 226, 0.8);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --shadow-color: rgba(138, 43, 226, 0.2);
+            --sidebar-width: 280px;
+        }
+
+        body.light-mode {
+            --bg-primary: linear-gradient(135deg, #f0f4ff 0%, #e8efff 50%, #dce6ff 100%);
+            --bg-secondary: rgba(106, 27, 154, 0.05);
+            --bg-card: rgba(255, 255, 255, 0.9);
+            --text-primary: #1a1a2e;
+            --text-secondary: #4a4a6a;
+            --accent-1: #0080ff;
+            --accent-2: #6a1b9a;
+            --accent-3: #d81b60;
+            --particle-color: rgba(106, 27, 154, 0.3);
+            --border-color: rgba(106, 27, 154, 0.2);
+            --shadow-color: rgba(106, 27, 154, 0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        /* Particle Background */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, var(--particle-color), transparent);
+            border-radius: 50%;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0) scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: translateY(-150px) translateX(-50px) scale(1.1);
+                opacity: 0.5;
+            }
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-color);
+            padding: 30px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 0 25px 30px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+            position: relative;
+        }
+
+        .profile-photo-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            position: relative;
+        }
+
+        .profile-photo {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent-1);
+            box-shadow: 0 5px 20px var(--shadow-color);
+        }
+
+        .profile-upload {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px dashed var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--bg-card);
+        }
+
+        .profile-upload:hover {
+            border-color: var(--accent-1);
+            background: var(--bg-secondary);
+        }
+
+        .profile-upload input {
+            display: none;
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .minimize-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .minimize-btn:hover {
+            background: var(--accent-2);
+            transform: scale(1.1);
+        }
+
+        .sidebar.minimized {
+            width: 80px;
+        }
+
+        .sidebar.minimized .sidebar-header h1,
+        .sidebar.minimized .sidebar-header p,
+        .sidebar.minimized .nav-link span:not(.nav-icon),
+        .sidebar.minimized .profile-photo-container {
+            display: none;
+        }
+
+        .sidebar.minimized .nav-link {
+            justify-content: center;
+        }
+
+        .sidebar.minimized .nav-icon {
+            margin-right: 0;
+        }
+
+        .main-content.expanded {
+            margin-left: 80px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            margin: 5px 15px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: var(--bg-card);
+            color: var(--accent-1);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .nav-icon {
+            font-size: 1.3rem;
+            margin-right: 12px;
+            width: 30px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 1000;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px var(--shadow-color);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(180deg);
+            box-shadow: 0 10px 30px var(--shadow-color);
+        }
+
+        /* Section Styles */
+        .section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px var(--shadow-color);
+        }
+
+        .stat-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-1);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 8px 32px var(--shadow-color);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 45px var(--shadow-color);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            margin: 20px 0;
+        }
+
+        .chart-container h3 {
+            color: var(--accent-1);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        /* Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .skill-item {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .skill-item:hover {
+            background: rgba(138, 43, 226, 0.2);
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px var(--shadow-color);
+        }
+
+        .skill-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .skill-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-1);
+            margin-bottom: 10px;
+        }
+
+        .skill-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .skill-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid var(--border-color);
+            transition: all 0.4s ease;
+        }
+
+        .project-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px var(--shadow-color);
+            border-color: var(--accent-2);
+        }
+
+        .project-card h3 {
+            color: var(--accent-1);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .project-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .project-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tag {
+            background: rgba(138, 43, 226, 0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Certificate Grid */
+        .certificates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 20px 0;
+        }
+
+        .certificate-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .certificate-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px var(--shadow-color);
+            border-color: var(--accent-2);
+        }
+
+        .certificate-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 2px solid var(--border-color);
+        }
+
+        .certificate-upload {
+            width: 100%;
+            height: 200px;
+            border: 2px dashed var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .certificate-upload:hover {
+            border-color: var(--accent-2);
+            background: var(--bg-secondary);
+        }
+
+        .certificate-upload input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: var(--accent-1);
+        }
+
+        .certificate-card h3 {
+            color: var(--accent-1);
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .certificate-card .issuer {
+            color: var(--accent-2);
+            font-size: 1rem;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .certificate-card .date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Contact Info Section */
+        .contact-info-box {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+            margin: 20px 0;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .contact-item:last-child {
+            border-bottom: none;
+        }
+
+        .contact-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            width: 40px;
+            text-align: center;
+        }
+
+        .contact-text {
+            flex: 1;
+        }
+
+        .contact-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        .contact-value {
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .contact-value a {
+            color: var(--accent-1);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .contact-value a:hover {
+            color: var(--accent-2);
+        }
+
+        /* Social Links */
+        .social-links {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .social-link {
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border-color);
+            text-decoration: none;
+            color: var(--accent-1);
+        }
+
+        .social-link:hover {
+            transform: translateY(-5px) scale(1.1);
+            background: var(--accent-2);
+            border-color: var(--accent-1);
+            box-shadow: 0 10px 25px var(--shadow-color);
+        }
+
+        /* Add Button */
+        .add-button {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            border: 2px dashed var(--border-color);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+        }
+
+        .add-button:hover {
+            border-color: var(--accent-1);
+            background: var(--bg-secondary);
+            transform: scale(1.05);
+        }
+
+        .add-icon {
+            font-size: 3rem;
+            color: var(--accent-1);
+            margin-bottom: 15px;
+        }
+
+        .add-text {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Soft Skills */
+        .soft-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .soft-skill-tag {
+            background: var(--bg-card);
+            padding: 12px 25px;
+            border-radius: 25px;
+            border: 1px solid var(--border-color);
+            color: var(--accent-1);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .soft-skill-tag:hover {
+            transform: translateY(-5px);
+            background: var(--accent-2);
+            color: white;
+            box-shadow: 0 10px 20px var(--shadow-color);
+        }
+
+        /* Experience Timeline */
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--accent-1), var(--accent-2));
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 100px;
+            margin-bottom: 40px;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 41px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-1);
+            border: 3px solid var(--bg-primary);
+            box-shadow: 0 0 20px var(--accent-1);
+        }
+
+        .timeline-content {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-content:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px var(--shadow-color);
+        }
+
+        .timeline-content h3 {
+            color: var(--accent-1);
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .timeline-content .company {
+            color: var(--accent-2);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .timeline-content .duration {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+                z-index: 999;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            /* Mobile Menu Toggle */
+            .mobile-menu-btn {
+                display: block;
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                z-index: 998;
+                width: 50px;
+                height: 50px;
+                background: var(--bg-card);
+                border-radius: 50%;
+                border: 2px solid var(--border-color);
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.5rem;
+                box-shadow: 0 5px 20px var(--shadow-color);
+            }
+
+            .theme-toggle {
+                top: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+
+            .section-title {
+                font-size: 2rem;
+                margin-top: 60px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 20px;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            .chart-container {
+                padding: 20px;
+            }
+
+            .skills-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .certificates-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .social-links {
+                justify-content: center;
+            }
+
+            .contact-info-box {
+                padding: 20px;
+            }
+
+            .sidebar.minimized {
+                width: 280px;
+            }
+
+            .main-content.expanded {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .skill-item {
+                padding: 20px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-icon {
+                font-size: 2rem;
+            }
+
+            .stat-value {
+                font-size: 1.8rem;
+            }
+
+            .contact-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .contact-icon {
+                margin-bottom: 10px;
+            }
+
+            .timeline::before {
+                left: 20px;
+            }
+
+            .timeline-item {
+                padding-left: 60px;
+            }
+
+            .timeline-dot {
+                left: 11px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 15px;
+            }
+
+            .section-title {
+                font-size: 1.5rem;
+            }
+
+            .glass-card {
+                padding: 20px;
+            }
+
+            .chart-container {
+                padding: 15px;
+            }
+
+            .chart-container h3 {
+                font-size: 1.2rem;
+            }
+
+            .project-card {
+                padding: 20px;
+            }
+
+            .certificate-card {
+                padding: 15px;
+            }
+
+            input[type="text"] {
+                font-size: 14px !important;
+                padding: 6px !important;
+            }
+        }
+
+        /* Mobile Menu Button (hidden on desktop) */
+        .mobile-menu-btn {
+            display: none;
+        }
+
+        @media (max-width: 1024px) {
+            .mobile-menu-btn {
+                display: flex;
+            }
+
+            .minimize-btn {
+                display: none;
+            }
+        }
+
+        /* Backdrop for mobile sidebar */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 998;
+        }
+
+        .sidebar-backdrop.active {
+            display: block;
+        }
+
+        @media (min-width: 1025px) {
+            .sidebar {
+                transform: translateX(0) !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <span id="themeIcon">🌙</span>
+    </button>
+
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu">
+        <span>☰</span>
+    </button>
+
+    <!-- Sidebar Backdrop for Mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Particle Background -->
+    <div id="particles"></div>
+
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <button class="minimize-btn" id="minimizeBtn">☰</button>
+                <div class="profile-photo-container">
+                    <label for="profilePhoto" class="profile-upload" id="profileUploadBox">
+                        <input type="file" id="profilePhoto" accept="image/*" onchange="uploadProfilePhoto(this)">
+                        <span style="font-size: 2rem;">📷</span>
+                        <p style="font-size: 0.7rem; color: var(--text-secondary); margin-top: 5px;">Upload Photo</p>
+                    </label>
+                    <img class="profile-photo" id="profileImg" style="display: none;" src="" alt="Profile">
+                </div>
+                <h1>SANTHOSHKUMAR R</h1>
+                <p>AI/ML Developer & Engineer</p>
+                <p style="font-size: 0.75rem; margin-top: 5px;">ECE 2nd Year | REC</p>
+            </div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" data-section="overview">
+                            <span class="nav-icon">📊</span>
+                            <span>Overview</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-section="marks">
+                            <span class="nav-icon">📈</span>
+                            <span>Academic Marks</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-section="skills">
+                            <span class="nav-icon">💡</span>
+                            <span>Skills</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-section="projects">
+                            <span class="nav-icon">🚀</span>
+                            <span>Projects</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-section="certificates">
+                            <span class="nav-icon">🏆</span>
+                            <span>Certificates</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-section="experience">
+                            <span class="nav-icon">💼</span>
+                            <span>Experience</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Overview Section -->
+            <section id="overview" class="section active">
+                <h2 class="section-title">Dashboard Overview</h2>
+                
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <span class="stat-icon">🎓</span>
+                        <div class="stat-value">8.72</div>
+                        <div class="stat-label">CGPA</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">📚</span>
+                        <div class="stat-value">2</div>
+                        <div class="stat-label">Semesters Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">💻</span>
+                        <div class="stat-value">8+</div>
+                        <div class="stat-label">Skills Mastered</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">🚀</span>
+                        <div class="stat-value">3+</div>
+                        <div class="stat-label">Projects Completed</div>
+                    </div>
+                </div>
+
+                <div class="glass-card">
+                    <h3 style="color: var(--accent-1); margin-bottom: 15px;">About Me</h3>
+                    <p style="line-height: 1.8; color: var(--text-secondary);">
+                        I'm a passionate AI/ML developer and Electronics & Communication Engineering student at Rajalakshmi Engineering College. 
+                        I love building intelligent systems, exploring deep learning, and creating innovative solutions that bridge hardware and software.
+                        Currently maintaining a strong CGPA of 8.72 while diving deep into machine learning algorithms, neural networks, and their real-world applications.
+                    </p>
+                    <p style="line-height: 1.8; color: var(--text-secondary); margin-top: 15px;">
+                        <strong style="color: var(--accent-1);">🎯 Active Member:</strong> Institution's Innovation Council (IIC) at Rajalakshmi Engineering College, contributing to innovative projects and fostering entrepreneurial thinking.
+                    </p>
+                </div>
+
+                <div class="contact-info-box">
+                    <h3 style="color: var(--accent-1); margin-bottom: 20px;">📞 Contact Information</h3>
+                    
+                    <div class="contact-item">
+                        <span class="contact-icon">📧</span>
+                        <div class="contact-text">
+                            <div class="contact-label">Email</div>
+                            <div class="contact-value">
+                                <a href="/cdn-cgi/l/email-protection#daa9bbb4aeb2b5a9b2b1afb7bba8f4a8f4ebeaeae39abdb7bbb3b6f4b9b5b7"><span class="__cf_email__" data-cfemail="3546545b415d5a465d5e405854471b471b0405050c755258545c591b565a58">[email&#160;protected]</span></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <span class="contact-icon">📱</span>
+                        <div class="contact-text">
+                            <div class="contact-label">Phone</div>
+                            <div class="contact-value">
+                                <a href="tel:+916374122110">+91 6374122110</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <span class="contact-icon">💼</span>
+                        <div class="contact-text">
+                            <div class="contact-label">LinkedIn</div>
+                            <div class="contact-value">
+                                <a href="https://www.linkedin.com/in/santhoshkumar-r-539479331?utm_source=share&utm_medium=member_desktop" target="_blank">Santhoshkumar R</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <span class="contact-icon">💻</span>
+                        <div class="contact-text">
+                            <div class="contact-label">HackerRank</div>
+                            <div class="contact-value">
+                                <a href="https://www.hackerrank.com/profile/santhoshkumar309" target="_blank">santhoshkumar309</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="social-links">
+                        <a href="https://www.linkedin.com/in/santhoshkumar-r-539479331?utm_source=share&utm_medium=member_desktop" target="_blank" class="social-link" title="LinkedIn">💼</a>
+                        <a href="https://www.hackerrank.com/profile/santhoshkumar309" target="_blank" class="social-link" title="HackerRank">💻</a>
+                        <a href="/cdn-cgi/l/email-protection#3a495b544e52554952514f575b481448140b0a0a037a5d575b535614595557" class="social-link" title="Email">📧</a>
+                        <a href="tel:+916374122110" class="social-link" title="Phone">📱</a>
+                        <a href="https://github.com/santhoshkumar-r" target="_blank" class="social-link" title="GitHub">🐙</a>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Semester-wise Performance</h3>
+                    <canvas id="overviewChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Marks Section -->
+            <section id="marks" class="section">
+                <h2 class="section-title">Academic Performance</h2>
+
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <span class="stat-icon">📘</span>
+                        <div class="stat-value">8.80</div>
+                        <div class="stat-label">Semester 1 GPA</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">📗</span>
+                        <div class="stat-value">8.63</div>
+                        <div class="stat-label">Semester 2 GPA</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">🎯</span>
+                        <div class="stat-value">8.72</div>
+                        <div class="stat-label">Overall CGPA</div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Semester-wise GPA Comparison</h3>
+                    <canvas id="gpaChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <h3>GPA Trend Analysis</h3>
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Skills Section -->
+            <section id="skills" class="section">
+                <h2 class="section-title">Technical Skills</h2>
+
+                <div class="skills-grid">
+                    <div class="skill-item">
+                        <div class="skill-icon">🤖</div>
+                        <div class="skill-name">Machine Learning</div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">🧠</div>
+                        <div class="skill-name">Deep Learning</div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">🐍</div>
+                        <div class="skill-name">Python</div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">📊</div>
+                        <div class="skill-name">Data Analysis</div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">🔬</div>
+                        <div class="skill-name">TensorFlow</div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">⚡</div>
+                        <div class="skill-name">PyTorch</div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" style="width: 75%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">👁️</div>
+                        <div class="skill-name">OpenCV</div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">💻</div>
+                        <div class="skill-name">Web Development</div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="skill-item">
+                        <div class="skill-icon">🎨</div>
+                        <div class="skill-name">Design (Canva)</div>
+                        <div class="skill-bar">
+                            <div class="skill-progress" style="width: 90%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="color: var(--accent-1); margin: 40px 0 20px; font-size: 1.8rem;">Soft Skills & Qualities</h3>
+                <div class="soft-skills">
+                    <span class="soft-skill-tag">💬 Good Communication</span>
+                    <span class="soft-skill-tag">💪 Hard Working</span>
+                    <span class="soft-skill-tag">🎯 Problem Solving</span>
+                    <span class="soft-skill-tag">🤝 Team Collaboration</span>
+                    <span class="soft-skill-tag">⏱️ Time Management</span>
+                    <span class="soft-skill-tag">🚀 Quick Learner</span>
+                    <span class="soft-skill-tag">💡 Creative Thinking</span>
+                    <span class="soft-skill-tag">📈 Leadership</span>
+                    <span class="soft-skill-tag">🎓 Continuous Learning</span>
+                </div>
+
+                <div class="chart-container">
+                    <h3>Skill Proficiency Levels</h3>
+                    <canvas id="skillsChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Projects Section -->
+            <section id="projects" class="section">
+                <h2 class="section-title">Featured Projects</h2>
+
+                <div class="projects-grid" id="projectsGrid">
+                    <div class="project-card">
+                        <h3>Hand Gesture PPT Controller</h3>
+                        <p>An innovative presentation control system using OpenCV and computer vision. Control PowerPoint slides with hand gestures - swipe left/right to navigate, use specific gestures for play/pause and more.</p>
+                        <div class="project-tags">
+                            <span class="tag">Python</span>
+                            <span class="tag">OpenCV</span>
+                            <span class="tag">Computer Vision</span>
+                            <span class="tag">MediaPipe</span>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <h3>Hand Gesture Gaming</h3>
+                        <p>Interactive gaming experience controlled entirely by hand gestures using OpenCV. Real-time hand tracking and gesture recognition for immersive gameplay without traditional controllers.</p>
+                        <div class="project-tags">
+                            <span class="tag">Python</span>
+                            <span class="tag">OpenCV</span>
+                            <span class="tag">MediaPipe</span>
+                            <span class="tag">Game Dev</span>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <h3>Weather Crop Prediction System</h3>
+                        <p>ML-powered website that predicts crop cultivation feasibility based on weather patterns. Helps farmers make data-driven decisions about what to cultivate in specific locations using machine learning algorithms.</p>
+                        <div class="project-tags">
+                            <span class="tag">Python</span>
+                            <span class="tag">Machine Learning</span>
+                            <span class="tag">Flask</span>
+                            <span class="tag">Agriculture Tech</span>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <h3>Design Portfolio (Canva)</h3>
+                        <p>Created numerous professional presentations and designs for paper presentations, technical events, and academic projects. Expertise in visual communication and modern design principles.</p>
+                        <div class="project-tags">
+                            <span class="tag">Canva</span>
+                            <span class="tag">Graphic Design</span>
+                            <span class="tag">Presentations</span>
+                            <span class="tag">Visual Communication</span>
+                        </div>
+                    </div>
+
+                    <!-- Add New Project Button -->
+                    <div class="add-button" onclick="addNewProject()">
+                        <div class="add-icon">➕</div>
+                        <div class="add-text">Add New Project</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Certificates Section -->
+            <section id="certificates" class="section">
+                <h2 class="section-title">Certificates</h2>
+
+                <div class="certificates-grid" id="certificatesGrid">
+                    <!-- Certificate 1 -->
+                    <div class="certificate-card">
+                        <label for="cert1" class="certificate-upload" id="upload1">
+                            <input type="file" id="cert1" accept="image/*" onchange="saveCertificate(this, 1)">
+                            <span class="upload-icon">📤</span>
+                            <p style="color: var(--text-secondary);">Click to upload certificate</p>
+                        </label>
+                        <div id="preview1" style="display: none;">
+                            <img class="certificate-image" id="certImg1" src="" alt="Certificate">
+                        </div>
+                        <input type="text" id="certName1" placeholder="Certificate Name" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary);">
+                        <input type="text" id="certIssuer1" placeholder="Issuer" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--accent-2);">
+                        <input type="text" id="certDate1" placeholder="Date (e.g., January 2024)" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-secondary);">
+                    </div>
+
+                    <!-- Certificate 2 -->
+                    <div class="certificate-card">
+                        <label for="cert2" class="certificate-upload" id="upload2">
+                            <input type="file" id="cert2" accept="image/*" onchange="saveCertificate(this, 2)">
+                            <span class="upload-icon">📤</span>
+                            <p style="color: var(--text-secondary);">Click to upload certificate</p>
+                        </label>
+                        <div id="preview2" style="display: none;">
+                            <img class="certificate-image" id="certImg2" src="" alt="Certificate">
+                        </div>
+                        <input type="text" id="certName2" placeholder="Certificate Name" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary);">
+                        <input type="text" id="certIssuer2" placeholder="Issuer" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--accent-2);">
+                        <input type="text" id="certDate2" placeholder="Date (e.g., January 2024)" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-secondary);">
+                    </div>
+
+                    <!-- Certificate 3 -->
+                    <div class="certificate-card">
+                        <label for="cert3" class="certificate-upload" id="upload3">
+                            <input type="file" id="cert3" accept="image/*" onchange="saveCertificate(this, 3)">
+                            <span class="upload-icon">📤</span>
+                            <p style="color: var(--text-secondary);">Click to upload certificate</p>
+                        </label>
+                        <div id="preview3" style="display: none;">
+                            <img class="certificate-image" id="certImg3" src="" alt="Certificate">
+                        </div>
+                        <input type="text" id="certName3" placeholder="Certificate Name" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary);">
+                        <input type="text" id="certIssuer3" placeholder="Issuer" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--accent-2);">
+                        <input type="text" id="certDate3" placeholder="Date (e.g., January 2024)" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-secondary);">
+                    </div>
+
+                    <!-- Certificate 4 -->
+                    <div class="certificate-card">
+                        <label for="cert4" class="certificate-upload" id="upload4">
+                            <input type="file" id="cert4" accept="image/*" onchange="saveCertificate(this, 4)">
+                            <span class="upload-icon">📤</span>
+                            <p style="color: var(--text-secondary);">Click to upload certificate</p>
+                        </label>
+                        <div id="preview4" style="display: none;">
+                            <img class="certificate-image" id="certImg4" src="" alt="Certificate">
+                        </div>
+                        <input type="text" id="certName4" placeholder="Certificate Name" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary);">
+                        <input type="text" id="certIssuer4" placeholder="Issuer" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--accent-2);">
+                        <input type="text" id="certDate4" placeholder="Date (e.g., January 2024)" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-secondary);">
+                    </div>
+
+                    <!-- Certificate 5 -->
+                    <div class="certificate-card">
+                        <label for="cert5" class="certificate-upload" id="upload5">
+                            <input type="file" id="cert5" accept="image/*" onchange="saveCertificate(this, 5)">
+                            <span class="upload-icon">📤</span>
+                            <p style="color: var(--text-secondary);">Click to upload certificate</p>
+                        </label>
+                        <div id="preview5" style="display: none;">
+                            <img class="certificate-image" id="certImg5" src="" alt="Certificate">
+                        </div>
+                        <input type="text" id="certName5" placeholder="Certificate Name" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary);">
+                        <input type="text" id="certIssuer5" placeholder="Issuer" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--accent-2);">
+                        <input type="text" id="certDate5" placeholder="Date (e.g., January 2024)" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-secondary);">
+                    </div>
+
+                    <!-- Certificate 6 -->
+                    <div class="certificate-card">
+                        <label for="cert6" class="certificate-upload" id="upload6">
+                            <input type="file" id="cert6" accept="image/*" onchange="saveCertificate(this, 6)">
+                            <span class="upload-icon">📤</span>
+                            <p style="color: var(--text-secondary);">Click to upload certificate</p>
+                        </label>
+                        <div id="preview6" style="display: none;">
+                            <img class="certificate-image" id="certImg6" src="" alt="Certificate">
+                        </div>
+                        <input type="text" id="certName6" placeholder="Certificate Name" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary);">
+                        <input type="text" id="certIssuer6" placeholder="Issuer" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--accent-2);">
+                        <input type="text" id="certDate6" placeholder="Date (e.g., January 2024)" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-secondary);">
+                    </div>
+
+                    <!-- Add New Certificate Button -->
+                    <div class="add-button" onclick="addNewCertificate()">
+                        <div class="add-icon">➕</div>
+                        <div class="add-text">Add New Certificate</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Experience Section -->
+            <section id="experience" class="section">
+                <h2 class="section-title">Experience</h2>
+
+                <div class="timeline" id="experienceTimeline">
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>Manufacturing Intern</h3>
+                            <p class="company">TIDC (Manufacturing Company)</p>
+                            <p class="duration">15 Days Internship</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">
+                                Gained hands-on experience in manufacturing processes and industrial operations. Learned about production workflows, quality control, and the integration of technology in modern manufacturing environments.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>IIC Member</h3>
+                            <p class="company">Institution's Innovation Council - REC</p>
+                            <p class="duration">2024 - Present</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">
+                                Active member of the Institution's Innovation Council at Rajalakshmi Engineering College. Participating in innovation-driven activities, workshops, and contributing to fostering an entrepreneurial ecosystem within the institution.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <h3>Student - ECE</h3>
+                            <p class="company">Rajalakshmi Engineering College</p>
+                            <p class="duration">2023 - Present</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">
+                                Pursuing B.E. in Electronics and Communication Engineering with a focus on AI/ML. Maintaining CGPA of 8.72. Active participant in coding clubs, technical societies, and paper presentations.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Add New Experience Button -->
+                    <div style="text-align: center; margin-top: 40px;">
+                        <div class="add-button" onclick="addNewExperience()" style="display: inline-flex; width: auto; padding: 20px 40px; min-height: auto;">
+                            <div class="add-icon" style="margin-bottom: 0; margin-right: 15px;">➕</div>
+                            <div class="add-text">Add New Experience</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+        // Profile Photo Upload and Storage
+        function uploadProfilePhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const img = document.getElementById('profileImg');
+                    const uploadBox = document.getElementById('profileUploadBox');
+                    
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    uploadBox.style.display = 'none';
+                    
+                    // Save to localStorage
+                    localStorage.setItem('profilePhoto', e.target.result);
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Load profile photo on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedPhoto = localStorage.getItem('profilePhoto');
+            if (savedPhoto) {
+                const img = document.getElementById('profileImg');
+                const uploadBox = document.getElementById('profileUploadBox');
+                img.src = savedPhoto;
+                img.style.display = 'block';
+                uploadBox.style.display = 'none';
+            }
+            
+            // Load all certificates
+            for (let i = 1; i <= 6; i++) {
+                loadCertificate(i);
+            }
+        });
+
+        // Certificate Save Function with localStorage
+        function saveCertificate(input, index) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const preview = document.getElementById('preview' + index);
+                    const uploadBox = document.getElementById('upload' + index);
+                    const img = document.getElementById('certImg' + index);
+                    
+                    img.src = e.target.result;
+                    preview.style.display = 'block';
+                    uploadBox.style.display = 'none';
+                    
+                    // Save image to localStorage
+                    localStorage.setItem('cert' + index + 'Image', e.target.result);
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Save certificate details when typing
+        for (let i = 1; i <= 6; i++) {
+            const nameInput = document.getElementById('certName' + i);
+            const issuerInput = document.getElementById('certIssuer' + i);
+            const dateInput = document.getElementById('certDate' + i);
+            
+            nameInput.addEventListener('input', () => {
+                localStorage.setItem('cert' + i + 'Name', nameInput.value);
+            });
+            
+            issuerInput.addEventListener('input', () => {
+                localStorage.setItem('cert' + i + 'Issuer', issuerInput.value);
+            });
+            
+            dateInput.addEventListener('input', () => {
+                localStorage.setItem('cert' + i + 'Date', dateInput.value);
+            });
+        }
+
+        // Load certificate function
+        function loadCertificate(index) {
+            const savedImage = localStorage.getItem('cert' + index + 'Image');
+            const savedName = localStorage.getItem('cert' + index + 'Name');
+            const savedIssuer = localStorage.getItem('cert' + index + 'Issuer');
+            const savedDate = localStorage.getItem('cert' + index + 'Date');
+            
+            if (savedImage) {
+                const preview = document.getElementById('preview' + index);
+                const uploadBox = document.getElementById('upload' + index);
+                const img = document.getElementById('certImg' + index);
+                
+                img.src = savedImage;
+                preview.style.display = 'block';
+                uploadBox.style.display = 'none';
+            }
+            
+            if (savedName) {
+                document.getElementById('certName' + index).value = savedName;
+            }
+            
+            if (savedIssuer) {
+                document.getElementById('certIssuer' + index).value = savedIssuer;
+            }
+            
+            if (savedDate) {
+                document.getElementById('certDate' + index).value = savedDate;
+            }
+        }
+
+        // Sidebar Minimize Functionality
+        const minimizeBtn = document.getElementById('minimizeBtn');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.querySelector('.main-content');
+
+        minimizeBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('minimized');
+            mainContent.classList.toggle('expanded');
+        });
+
+        // Mobile Menu Functionality
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.add('active');
+            sidebarBackdrop.classList.add('active');
+        });
+
+        sidebarBackdrop.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            sidebarBackdrop.classList.remove('active');
+        });
+
+        // Close sidebar when clicking nav links on mobile
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth <= 1024) {
+                    sidebar.classList.remove('active');
+                    sidebarBackdrop.classList.remove('active');
+                }
+            });
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const body = document.body;
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            body.classList.add('light-mode');
+            themeIcon.textContent = '☀️';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            
+            if (body.classList.contains('light-mode')) {
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            } else {
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            }
+            
+            // Update charts with new theme
+            updateChartsTheme();
+        });
+
+        // Navigation
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.section');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Remove active class from all links and sections
+                navLinks.forEach(l => l.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                
+                // Add active class to clicked link
+                link.classList.add('active');
+                
+                // Show corresponding section
+                const sectionId = link.getAttribute('data-section');
+                document.getElementById(sectionId).classList.add('active');
+            });
+        });
+
+        // Create floating particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 30; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.width = Math.random() * 80 + 20 + 'px';
+            particle.style.height = particle.style.width;
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 20 + 's';
+            particle.style.animationDuration = Math.random() * 10 + 15 + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Certificate Preview Function
+        function previewCertificate(input, previewId) {
+            const preview = document.getElementById(previewId);
+            const uploadBox = input.parentElement;
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.querySelector('img').src = e.target.result;
+                    preview.style.display = 'block';
+                    uploadBox.style.display = 'none';
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Chart.js Configuration
+        const isDarkMode = () => !body.classList.contains('light-mode');
+        
+        const getChartColors = () => ({
+            text: isDarkMode() ? '#ffffff' : '#1a1a2e',
+            grid: isDarkMode() ? 'rgba(255, 255, 255, 0.1)' : 'rgba(106, 27, 154, 0.1)',
+            accent1: isDarkMode() ? '#00f5ff' : '#0080ff',
+            accent2: isDarkMode() ? '#8a2be2' : '#6a1b9a',
+        });
+
+        // Overview Chart
+        const overviewCtx = document.getElementById('overviewChart').getContext('2d');
+        let overviewChart = new Chart(overviewCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Semester 1', 'Semester 2', 'CGPA'],
+                datasets: [{
+                    label: 'GPA',
+                    data: [8.80, 8.63, 8.72],
+                    backgroundColor: [
+                        'rgba(0, 245, 255, 0.6)',
+                        'rgba(138, 43, 226, 0.6)',
+                        'rgba(255, 0, 255, 0.6)'
+                    ],
+                    borderColor: [
+                        '#00f5ff',
+                        '#8a2be2',
+                        '#ff00ff'
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: {
+                            color: getChartColors().text
+                        },
+                        grid: {
+                            color: getChartColors().grid
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getChartColors().text
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // GPA Chart
+        const gpaCtx = document.getElementById('gpaChart').getContext('2d');
+        let gpaChart = new Chart(gpaCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Semester 1', 'Semester 2', 'Overall CGPA'],
+                datasets: [{
+                    label: 'GPA Score',
+                    data: [8.80, 8.63, 8.72],
+                    backgroundColor: 'rgba(138, 43, 226, 0.6)',
+                    borderColor: '#8a2be2',
+                    borderWidth: 2,
+                    borderRadius: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: getChartColors().text
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: {
+                            color: getChartColors().text
+                        },
+                        grid: {
+                            color: getChartColors().grid
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getChartColors().text
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Trend Chart
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        let trendChart = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Semester 1', 'Semester 2'],
+                datasets: [{
+                    label: 'GPA Trend',
+                    data: [8.80, 8.63],
+                    borderColor: '#00f5ff',
+                    backgroundColor: 'rgba(0, 245, 255, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 6,
+                    pointBackgroundColor: '#00f5ff',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: getChartColors().text
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        min: 8,
+                        max: 10,
+                        ticks: {
+                            color: getChartColors().text
+                        },
+                        grid: {
+                            color: getChartColors().grid
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: getChartColors().text
+                        },
+                        grid: {
+                            color: getChartColors().grid
+                        }
+                    }
+                }
+            }
+        });
+
+        // Skills Chart
+        const skillsCtx = document.getElementById('skillsChart').getContext('2d');
+        let skillsChart = new Chart(skillsCtx, {
+            type: 'radar',
+            data: {
+                labels: ['Machine Learning', 'Deep Learning', 'Python', 'Data Analysis', 'TensorFlow', 'PyTorch', 'Signal Processing', 'Web Dev'],
+                datasets: [{
+                    label: 'Skill Proficiency (%)',
+                    data: [85, 80, 90, 85, 75, 75, 70, 80],
+                    backgroundColor: 'rgba(138, 43, 226, 0.2)',
+                    borderColor: '#8a2be2',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#00f5ff',
+                    pointBorderColor: '#fff',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: getChartColors().text
+                        }
+                    }
+                },
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            color: getChartColors().text,
+                            backdropColor: 'transparent'
+                        },
+                        grid: {
+                            color: getChartColors().grid
+                        },
+                        pointLabels: {
+                            color: getChartColors().text
+                        }
+                    }
+                }
+            }
+        });
+
+        // Update charts theme
+        function updateChartsTheme() {
+            const colors = getChartColors();
+            
+            [overviewChart, gpaChart, trendChart, skillsChart].forEach(chart => {
+                chart.options.plugins.legend.labels.color = colors.text;
+                
+                if (chart.options.scales.y) {
+                    chart.options.scales.y.ticks.color = colors.text;
+                    chart.options.scales.y.grid.color = colors.grid;
+                }
+                if (chart.options.scales.x) {
+                    chart.options.scales.x.ticks.color = colors.text;
+                    if (chart.options.scales.x.grid) {
+                        chart.options.scales.x.grid.color = colors.grid;
+                    }
+                }
+                if (chart.options.scales.r) {
+                   chart.options.scales.r.ticks.color = colors.text;
+                    chart.options.scales.r.grid.color = colors.grid;
+                    chart.options.scales.r.pointLabels.color = colors.text;
+                }
+                
+                chart.update();
+            });
+        }
+
+        // Add New Certificate Function
+        let certCounter = 7;
+        function addNewCertificate() {
+            const grid = document.getElementById('certificatesGrid');
+            const addButton = grid.querySelector('.add-button');
+            
+            const newCert = document.createElement('div');
+            newCert.className = 'certificate-card';
+            newCert.innerHTML = `
+                <label for="cert${certCounter}" class="certificate-upload" id="upload${certCounter}">
+                    <input type="file" id="cert${certCounter}" accept="image/*" onchange="saveCertificate(this, ${certCounter})">
+                    <span class="upload-icon">📤</span>
+                    <p style="color: var(--text-secondary);">Click to upload certificate</p>
+                </label>
+                <div id="preview${certCounter}" style="display: none;">
+                    <img class="certificate-image" id="certImg${certCounter}" src="" alt="Certificate">
+                </div>
+                <input type="text" id="certName${certCounter}" placeholder="Certificate Name" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-primary);">
+                <input type="text" id="certIssuer${certCounter}" placeholder="Issuer" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--accent-2);">
+                <input type="text" id="certDate${certCounter}" placeholder="Date" style="width: 100%; padding: 8px; margin: 10px 0; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 8px; color: var(--text-secondary);">
+            `;
+            
+            grid.insertBefore(newCert, addButton);
+            
+            const nameInput = document.getElementById('certName' + certCounter);
+            const issuerInput = document.getElementById('certIssuer' + certCounter);
+            const dateInput = document.getElementById('certDate' + certCounter);
+            
+            nameInput.addEventListener('input', () => {
+                localStorage.setItem('cert' + certCounter + 'Name', nameInput.value);
+            });
+            issuerInput.addEventListener('input', () => {
+                localStorage.setItem('cert' + certCounter + 'Issuer', issuerInput.value);
+            });
+            dateInput.addEventListener('input', () => {
+                localStorage.setItem('cert' + certCounter + 'Date', dateInput.value);
+            });
+            
+            certCounter++;
+        }
+
+        // Add New Project
+        function addNewProject() {
+            const projectName = prompt('Enter project name:');
+            if (!projectName) return;
+            const projectDesc = prompt('Enter project description:');
+            if (!projectDesc) return;
+            const projectTags = prompt('Enter tags (comma-separated):');
+            if (!projectTags) return;
+            
+            const grid = document.getElementById('projectsGrid');
+            const addButton = grid.querySelector('.add-button');
+            const newProject = document.createElement('div');
+            newProject.className = 'project-card';
+            
+            const tagsArray = projectTags.split(',').map(tag => tag.trim());
+            const tagsHTML = tagsArray.map(tag => `<span class="tag">${tag}</span>`).join('');
+            
+            newProject.innerHTML = `
+                <h3>${projectName}</h3>
+                <p>${projectDesc}</p>
+                <div class="project-tags">${tagsHTML}</div>
+            `;
+            grid.insertBefore(newProject, addButton);
+            
+            const projects = JSON.parse(localStorage.getItem('customProjects') || '[]');
+            projects.push({ name: projectName, description: projectDesc, tags: tagsArray });
+            localStorage.setItem('customProjects', JSON.stringify(projects));
+        }
+
+        // Add New Experience
+        function addNewExperience() {
+            const expTitle = prompt('Enter position/role:');
+            if (!expTitle) return;
+            const expCompany = prompt('Enter company:');
+            if (!expCompany) return;
+            const expDuration = prompt('Enter duration:');
+            if (!expDuration) return;
+            const expDesc = prompt('Enter description:');
+            if (!expDesc) return;
+            
+            const timeline = document.getElementById('experienceTimeline');
+            const addButton = timeline.querySelector('.add-button').parentElement;
+            const newExp = document.createElement('div');
+            newExp.className = 'timeline-item';
+            newExp.innerHTML = `
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                    <h3>${expTitle}</h3>
+                    <p class="company">${expCompany}</p>
+                    <p class="duration">${expDuration}</p>
+                    <p style="color: var(--text-secondary); line-height: 1.6;">${expDesc}</p>
+                </div>
+            `;
+            timeline.insertBefore(newExp, addButton);
+            
+            const experiences = JSON.parse(localStorage.getItem('customExperiences') || '[]');
+            experiences.push({ title: expTitle, company: expCompany, duration: expDuration, description: expDesc });
+            localStorage.setItem('customExperiences', JSON.stringify(experiences));
+        }
+    </script>
+</body>
+</html>
